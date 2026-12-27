@@ -227,12 +227,11 @@ struct SettingRow<Trailing: View>: View {
     @ViewBuilder var trailing: Trailing
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 12) {
             RoundedRectangle(cornerRadius: 7)
                 .fill(c.brandSoft)
                 .frame(width: 26, height: 26)
                 .overlay(glyph)
-            Spacer(minLength: 12)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.system(size: 13, weight: .medium)).foregroundColor(c.ink)
                 if !sub.isEmpty {
@@ -244,7 +243,7 @@ struct SettingRow<Trailing: View>: View {
                         .multilineTextAlignment(.leading)
                 }
             }
-            Spacer(minLength: 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
             trailing
         }
         .padding(.horizontal, 15)

@@ -880,22 +880,27 @@ struct LifeSheet: View {
                 .font(.system(size: 10.5))
                 .foregroundColor(c.ink3)
                 .padding(.top, 4)
-            ForEach(Array(items.enumerated()), id: \.element.id) { i, it in
-                let on = it.id == focusId
-                row(it, on: on)
-                    .padding(.top, i == 0 ? 14 : 0)
-                if i < items.count - 1 {
-                    Hairline().padding(.leading, 41)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(items.enumerated()), id: \.element.id) { i, it in
+                        let on = it.id == focusId
+                        row(it, on: on)
+                            .padding(.top, i == 0 ? 14 : 0)
+                        if i < items.count - 1 {
+                            Hairline().padding(.leading, 41)
+                        }
+                    }
+                    Text("建议文案为本应用内置解读，仅供参考；具体安排请结合当地实况。")
+                        .font(.system(size: 10))
+                        .foregroundColor(c.ink3)
+                        .padding(.top, 10)
+                        .padding(.bottom, 12)
                 }
             }
-            Text("建议文案为本应用内置解读，仅供参考；具体安排请结合当地实况。")
-                .font(.system(size: 10))
-                .foregroundColor(c.ink3)
-                .padding(.top, 10)
-            Spacer(minLength: 26)
         }
         .padding(.horizontal, 20)
-        .padding(.top, 20)
+        .padding(.top, 16)
+        .padding(.bottom, 8)
         .background(c.card)
     }
 
