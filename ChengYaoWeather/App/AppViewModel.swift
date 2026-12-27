@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import CoreLocation
 
 // 全局视图模型：与安卓 AppViewModel.kt 逐函数对应（M1 移植数据流核心，更新/通知部分 M3 按平台方案补）
 

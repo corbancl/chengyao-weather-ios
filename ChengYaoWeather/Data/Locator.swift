@@ -22,9 +22,13 @@ enum Locator {
         }
 
         return await withTimeout(seconds: 12) {
-            await withCheckedContinuation { cont in
+            await withCheckedContinuation { (cont: CheckedContinuation<(Double, Double)?, Never>) in
                 delegate.onResult = { lat, lon in
-                    cont.resume(returning: lat != nil ? (lat!, lon!) : nil)
+                    if let lat, let lon {
+                        cont.resume(returning: (lat, lon))
+                    } else {
+                        cont.resume(returning: nil)
+                    }
                 }
                 manager.requestLocation()
             }

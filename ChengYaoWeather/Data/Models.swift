@@ -2,13 +2,13 @@ import Foundation
 
 // 数据模型：与安卓 Models.kt 字段一一对应（全部 Optional 宽松解码，缺失即 nil）
 
-struct ApiResp<T: Decodable>: Decodable {
+struct ApiResp<T: Codable>: Codable {
     let code: Int?
     let msg: String?
     let data: T?
 }
 
-struct WXLocation: Decodable {
+struct WXLocation: Codable {
     var key: String?
     var name: String?
     var adm1: String?
@@ -21,7 +21,7 @@ struct WXLocation: Decodable {
     var isAlias: Bool?
 }
 
-struct Current: Decodable {
+struct Current: Codable {
     var time: String?
     var epoch: Int64?
     var text: String?
@@ -52,7 +52,7 @@ struct Current: Decodable {
     var past6Max: Double?
 }
 
-struct Hourly: Decodable {
+struct Hourly: Codable {
     var time: String?
     var icon: Int?
     var text: String?
@@ -67,7 +67,7 @@ struct Hourly: Decodable {
     var hasPrecip: Bool?
 }
 
-struct HistPoint: Decodable {
+struct HistPoint: Codable {
     var time: String?
     var epoch: Int64?
     var temp: Double?
@@ -76,12 +76,12 @@ struct HistPoint: Decodable {
     var icon: Int?
 }
 
-struct AirPollen: Decodable {
+struct AirPollen: Codable {
     var cat: String?
     var value: Int?
 }
 
-struct DayForecast: Decodable {
+struct DayForecast: Codable {
     var date: String?
     var min: Double?
     var max: Double?
@@ -107,13 +107,13 @@ struct DayForecast: Decodable {
     var pubTime: String?
 }
 
-struct Daily: Decodable {
+struct Daily: Codable {
     var headline: String?
     var severity: Int?
     var list: [DayForecast]?
 }
 
-struct AQI: Decodable {
+struct AQI: Codable {
     var time: String?
     var index: Int?
     var pm25: Double?
@@ -125,7 +125,7 @@ struct AQI: Decodable {
     var source: String?
 }
 
-struct LifeIndex: Decodable {
+struct LifeIndex: Codable {
     var id: Int?
     var name: String?
     var value: Int?
@@ -133,7 +133,7 @@ struct LifeIndex: Decodable {
     var time: String?
 }
 
-struct Alert: Decodable, Identifiable {
+struct Alert: Codable, Identifiable {
     var id: String?
     var title: String?
     var type: String?
@@ -155,7 +155,7 @@ struct Alert: Decodable, Identifiable {
     var colorHex: String?
 }
 
-struct Precip: Decodable {
+struct Precip: Codable {
     var time: String?
     var ifPre: Bool?
     var desc: String?
@@ -168,7 +168,7 @@ struct Precip: Decodable {
     var series: [Double]?
 }
 
-struct WeatherBundle: Decodable {
+struct WeatherBundle: Codable {
     var location: WXLocation?
     var key: String?
     var current: Current?
@@ -184,7 +184,7 @@ struct WeatherBundle: Decodable {
     var precip: Precip?
 }
 
-struct BriefDay: Decodable {
+struct BriefDay: Codable {
     var min: Double?
     var max: Double?
     var text: String?
@@ -192,7 +192,7 @@ struct BriefDay: Decodable {
     var pop: Int?
 }
 
-struct Brief: Decodable {
+struct Brief: Codable {
     var key: String?
     var ok: Bool?
     var temp: Double?

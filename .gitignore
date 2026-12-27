@@ -6,3 +6,4 @@ Payload/
 .DS_Store
 _*.json
 *.html
+build_full.log
