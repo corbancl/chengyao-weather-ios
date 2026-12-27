@@ -354,7 +354,7 @@ struct CYWidgetEntryView: View {
                         Text(parts.joined(separator: " · "))
                             .font(.system(size: 9.5)).foregroundColor(widgetInk3)
                     }
-                    Divider().overlay(widgetCard.opacity(0.9))
+                    Divider().overlay(widgetChipBg.opacity(0.9))
                     ForEach(0..<3, id: \.self) { i in
                         if i < (entry.bundle?.daily?.list?.count ?? 0),
                            let d = entry.bundle?.daily?.list?[i] {
