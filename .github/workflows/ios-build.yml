@@ -33,15 +33,31 @@ jobs:
         run: |
           APP=build/Build/Products/Release-iphoneos/ChengYaoWeather.app
           test -d "$APP"
+          echo "### .app 内容" >> "$GITHUB_STEP_SUMMARY"
+          find "$APP" -maxdepth 2 -exec ls -ld {} \; >> "$GITHUB_STEP_SUMMARY"
+          du -sk "$APP" >> "$GITHUB_STEP_SUMMARY"
           rm -rf Payload ChengYaoWeather.ipa
           mkdir Payload
           cp -R "$APP" Payload/
           zip -qry ChengYaoWeather-${{ github.run_number }}.ipa Payload
-          ls -l ChengYaoWeather-*.ipa
-          shasum -a 256 ChengYaoWeather-*.ipa
+          ls -l ChengYaoWeather-*.ipa | tee -a "$GITHUB_STEP_SUMMARY"
+          shasum -a 256 ChengYaoWeather-*.ipa | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: ChengYaoWeather-ipa
           path: ChengYaoWeather-*.ipa
+
+      - name: Publish to Release (main push)
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ci-${{ github.run_number }}
+          name: 构建 ${{ github.run_number }}（1.0.0-M1）
+          body: |
+            未签名 ipa，需自签安装（TrollStore / 轻松签 / 爱思助手 / Sideloadly）。
+            commit: ${{ github.sha }}
+          files: ChengYaoWeather-*.ipa
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
