@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import WidgetKit
 import CoreLocation
 
 // 全局视图模型：与安卓 AppViewModel.kt 逐函数对应。
@@ -134,6 +135,8 @@ final class AppViewModel: ObservableObject {
             }
             loading = false
             inFlightFresh = false
+            // 打开/刷新 App 即同步刷新桌面小组件（WidgetKit 预算外，最实用的及时性手段）
+            WidgetCenter.shared.reloadAllTimelines()
             await loadBriefs()
         }
     }
