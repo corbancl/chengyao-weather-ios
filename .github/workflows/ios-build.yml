@@ -16,6 +16,13 @@ jobs:
       - name: Install xcodegen
         run: brew install xcodegen
 
+      - name: Normalize placeholder icon to 1024x1024
+        run: |
+          ICON=ChengYaoWeather/Assets.xcassets/AppIcon.appiconset/icon.png
+          sips -g pixelWidth -g pixelHeight "$ICON"
+          sips -z 1024 1024 "$ICON" --out "$ICON"
+          sips -g pixelWidth -g pixelHeight "$ICON"
+
       - name: Generate Xcode project
         run: xcodegen generate
 

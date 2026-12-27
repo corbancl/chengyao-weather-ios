@@ -1,0 +1,163 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild -project ChengYaoWeather.xcodeproj -scheme ChengYaoWeather -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=
+
+Build settings from command line:
+    CODE_SIGN_IDENTITY = 
+    CODE_SIGNING_ALLOWED = NO
+    CODE_SIGNING_REQUIRED = NO
+    SDKROOT = iphoneos18.5
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS, id:dvtdevice-DVTiPhonePlaceholder-iphoneos:placeholder, name:Any iOS Device }
+{ platform:macOS, arch:arm64, variant:Designed for [iPad,iPhone], id:cde299003af27b9906ffb3f9f7068d51a2187825, name:My Mac }
+{ platform:iOS Simulator, id:dvtdevice-DVTiOSDeviceSimulatorPlaceholder-iphonesimulator:placeholder, name:Any iOS Simulator Device }
+note: Using codesigning identity override: 
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'ChengYaoWeather' in project 'ChengYaoWeather' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/ChengYaoWeather/Assets.xcassets
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 2e2b7e6a825cd194258e55483117dfdd
+Build description path: /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/XCBuildData/2e2b7e6a825cd194258e55483117dfdd.xcbuilddata
+ClangStatCache /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache
+    cd /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/ChengYaoWeather.xcodeproj
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -o /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache
+
+CreateBuildDirectory /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Products
+    cd /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/ChengYaoWeather.xcodeproj
+    builtin-create-build-directory /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Products
+
+CreateBuildDirectory /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex
+    cd /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/ChengYaoWeather.xcodeproj
+    builtin-create-build-directory /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex
+
+CreateBuildDirectory /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Products/Release-iphoneos
+    cd /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/ChengYaoWeather.xcodeproj
+    builtin-create-build-directory /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Products/Release-iphoneos
+
+WriteAuxiliaryFile /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather-19fbc37f8475a0116b4d15b49646ee36-VFS-iphoneos/all-product-headers.yaml
+    cd /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/ChengYaoWeather.xcodeproj
+    write-file /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather-19fbc37f8475a0116b4d15b49646ee36-VFS-iphoneos/all-product-headers.yaml
+
+CreateBuildDirectory /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos
+    cd /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/ChengYaoWeather.xcodeproj
+    builtin-create-build-directory /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos
+
+WriteAuxiliaryFile /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/Objects-normal/arm64/ChengYaoWeather_const_extract_protocols.json (in target 'ChengYaoWeather' from project 'ChengYaoWeather')
+    cd /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios
+    write-file /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/Objects-normal/arm64/ChengYaoWeather_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/Objects-normal/arm64/ChengYaoWeather.SwiftFileList (in target 'ChengYaoWeather' from project 'ChengYaoWeather')
+    cd /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios
+    write-file /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/Objects-normal/arm64/ChengYaoWeather.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/Objects-normal/arm64/ChengYaoWeather.SwiftConstValuesFileList (in target 'ChengYaoWeather' from project 'ChengYaoWeather')
+    cd /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios
+    write-file /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/Objects-normal/arm64/ChengYaoWeather.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/Objects-normal/arm64/ChengYaoWeather.LinkFileList (in target 'ChengYaoWeather' from project 'ChengYaoWeather')
+    cd /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios
+    write-file /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/Objects-normal/arm64/ChengYaoWeather.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/Objects-normal/arm64/ChengYaoWeather-OutputFileMap.json (in target 'ChengYaoWeather' from project 'ChengYaoWeather')
+    cd /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios
+    write-file /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/Objects-normal/arm64/ChengYaoWeather-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/ChengYaoWeather.hmap (in target 'ChengYaoWeather' from project 'ChengYaoWeather')
+    cd /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios
+    write-file /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/ChengYaoWeather.hmap
+
+WriteAuxiliaryFile /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/ChengYaoWeather.DependencyStaticMetadataFileList (in target 'ChengYaoWeather' from project 'ChengYaoWeather')
+    cd /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios
+    write-file /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/ChengYaoWeather.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/ChengYaoWeather.DependencyMetadataFileList (in target 'ChengYaoWeather' from project 'ChengYaoWeather')
+    cd /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios
+    write-file /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/ChengYaoWeather.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/ChengYaoWeather-project-headers.hmap (in target 'ChengYaoWeather' from project 'ChengYaoWeather')
+    cd /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios
+    write-file /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/ChengYaoWeather-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/ChengYaoWeather-own-target-headers.hmap (in target 'ChengYaoWeather' from project 'ChengYaoWeather')
+    cd /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios
+    write-file /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/ChengYaoWeather-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/ChengYaoWeather-generated-files.hmap (in target 'ChengYaoWeather' from project 'ChengYaoWeather')
+    cd /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios
+    write-file /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/ChengYaoWeather-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/ChengYaoWeather-all-target-headers.hmap (in target 'ChengYaoWeather' from project 'ChengYaoWeather')
+    cd /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios
+    write-file /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/ChengYaoWeather-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/ChengYaoWeather-all-non-framework-target-headers.hmap (in target 'ChengYaoWeather' from project 'ChengYaoWeather')
+    cd /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios
+    write-file /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/ChengYaoWeather-all-non-framework-target-headers.hmap
+
+MkDir /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Products/Release-iphoneos/ChengYaoWeather.app (in target 'ChengYaoWeather' from project 'ChengYaoWeather')
+    cd /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios
+    /bin/mkdir -p /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Products/Release-iphoneos/ChengYaoWeather.app
+
+MkDir /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/assetcatalog_output/thinned (in target 'ChengYaoWeather' from project 'ChengYaoWeather')
+    cd /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios
+    /bin/mkdir -p /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/assetcatalog_output/thinned
+
+MkDir /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/assetcatalog_output/unthinned (in target 'ChengYaoWeather' from project 'ChengYaoWeather')
+    cd /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios
+    /bin/mkdir -p /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/assetcatalog_output/unthinned
+
+GenerateAssetSymbols /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/ChengYaoWeather/Assets.xcassets (in target 'ChengYaoWeather' from project 'ChengYaoWeather')
+    cd /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/ChengYaoWeather/Assets.xcassets --compile /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Products/Release-iphoneos/ChengYaoWeather.app --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/assetcatalog_dependencies --output-partial-info-plist /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/assetcatalog_generated_info.plist --app-icon AppIcon --compress-pngs --enable-on-demand-resources YES --development-region en --target-device iphone --target-device ipad --minimum-deployment-target 16.0 --platform iphoneos --bundle-identifier top.chengyao.weather --generate-swift-asset-symbol-extensions NO --generate-swift-asset-symbols /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/DerivedSources/GeneratedAssetSymbols.swift --generate-objc-asset-symbols /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/DerivedSources/GeneratedAssetSymbols.h --generate-asset-symbol-index /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/* com.apple.actool.document.warnings */
+/Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/ChengYaoWeather/Assets.xcassets:./AppIcon.appiconset/[ios][universal][1024x1024][][][][][][][]: warning: AppIcon.appiconset/icon.png is 192x192 but should be 1024x1024.
+/* com.apple.actool.compilation-results */
+/Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/DerivedSources/GeneratedAssetSymbols.h
+/Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/DerivedSources/GeneratedAssetSymbols.swift
+
+
+CompileAssetCatalogVariant thinned /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Products/Release-iphoneos/ChengYaoWeather.app /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/ChengYaoWeather/Assets.xcassets (in target 'ChengYaoWeather' from project 'ChengYaoWeather')
+    cd /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/ChengYaoWeather/Assets.xcassets --compile /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/assetcatalog_dependencies_thinned --output-partial-info-plist /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/assetcatalog_generated_info.plist_thinned --app-icon AppIcon --compress-pngs --enable-on-demand-resources YES --development-region en --target-device iphone --target-device ipad --minimum-deployment-target 16.0 --platform iphoneos
+/* com.apple.actool.errors */
+/Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/ChengYaoWeather/Assets.xcassets: error: The stickers icon set or app icon set named "AppIcon" did not have any applicable content.
+/* com.apple.actool.document.warnings */
+/Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/ChengYaoWeather/Assets.xcassets:./AppIcon.appiconset/[ios][universal][1024x1024][][][][][][][]: warning: AppIcon.appiconset/icon.png is 192x192 but should be 1024x1024.
+/* com.apple.actool.compilation-results */
+/Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Intermediates.noindex/ChengYaoWeather.build/Release-iphoneos/ChengYaoWeather.build/assetcatalog_generated_info.plist_thinned
+
+
+note: Disabling previews because SWIFT_VERSION is set and SWIFT_OPTIMIZATION_LEVEL=-O, expected -Onone (in target 'ChengYaoWeather' from project 'ChengYaoWeather')
+** BUILD FAILED **
+
+
+The following build commands failed:
+	CompileAssetCatalogVariant thinned /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/build/Build/Products/Release-iphoneos/ChengYaoWeather.app /Users/runner/work/chengyao-weather-ios/chengyao-weather-ios/ChengYaoWeather/Assets.xcassets (in target 'ChengYaoWeather' from project 'ChengYaoWeather')
+	Building project ChengYaoWeather with scheme ChengYaoWeather and configuration Release
+(2 failures)
