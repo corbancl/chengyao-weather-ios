@@ -22,6 +22,7 @@ jobs:
       - name: Build (unsigned, iphoneos)
         run: |
           set -o pipefail
+          set -x
           xcodebuild -project ChengYaoWeather.xcodeproj \
             -scheme ChengYaoWeather \
             -configuration Release \
@@ -30,7 +31,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            | tail -30
+            2>&1 | tee build_full.log | tail -40
+          echo "xcodebuild exit: $?" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Package unsigned IPA
         run: |
@@ -52,15 +54,17 @@ jobs:
           name: ChengYaoWeather-ipa
           path: ChengYaoWeather-*.ipa
 
-      - name: Publish to Release (main push)
-        if: github.ref == 'refs/heads/main'
+      - name: Publish to Release (always)
+        if: always()
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ci-${{ github.run_number }}
-          name: 构建 ${{ github.run_number }}（1.0.0-M1）
+          name: 构建 ${{ github.run_number }}
           body: |
             未签名 ipa，需自签安装（TrollStore / 轻松签 / 爱思助手 / Sideloadly）。
-            commit: ${{ github.sha }}
-          files: ChengYaoWeather-*.ipa
+            commit: ${{ github.sha }} · 结论: ${{ job.status }}
+          files: |
+            ChengYaoWeather-*.ipa
+            build_full.log
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
