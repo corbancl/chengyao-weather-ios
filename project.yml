@@ -57,6 +57,8 @@ targets:
       - path: ChengYaoWeather/Data/Repo.swift
       - path: ChengYaoWeather/Data/Prefs.swift
       - path: ChengYaoWeather/Data/Format.swift
+      - path: ChengYaoWeather/UI/ColorHex.swift
+      - path: ChengYaoWeather/UI/Glyphs.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: top.chengyao.weather.widget
