@@ -5,7 +5,7 @@ import SwiftUI
 
 // MARK: - 通用绘制助手
 
-private func strokeLine(_ ctx: inout GraphicsContext, _ from: CGPoint, _ to: CGPoint,
+func strokeLine(_ ctx: inout GraphicsContext, _ from: CGPoint, _ to: CGPoint,
                         _ color: Color, _ width: CGFloat, dash: [CGFloat]? = nil) {
     var p = Path()
     p.move(to: from)
@@ -15,22 +15,22 @@ private func strokeLine(_ ctx: inout GraphicsContext, _ from: CGPoint, _ to: CGP
     ctx.stroke(p, with: .color(color), style: style)
 }
 
-private func strokePath(_ ctx: inout GraphicsContext, _ p: Path, _ color: Color, _ width: CGFloat,
+func strokePath(_ ctx: inout GraphicsContext, _ p: Path, _ color: Color, _ width: CGFloat,
                         cap: CGLineCap = .round) {
     ctx.stroke(p, with: .color(color),
                style: StrokeStyle(lineWidth: width, lineCap: cap, lineJoin: .round))
 }
 
-private func fillCircle(_ ctx: inout GraphicsContext, _ c: CGPoint, _ r: CGFloat, _ color: Color) {
+func fillCircle(_ ctx: inout GraphicsContext, _ c: CGPoint, _ r: CGFloat, _ color: Color) {
     ctx.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)), with: .color(color))
 }
 
-private func strokeCircle(_ ctx: inout GraphicsContext, _ c: CGPoint, _ r: CGFloat, _ color: Color, _ width: CGFloat) {
+func strokeCircle(_ ctx: inout GraphicsContext, _ c: CGPoint, _ r: CGFloat, _ color: Color, _ width: CGFloat) {
     ctx.stroke(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)),
                with: .color(color), style: StrokeStyle(lineWidth: width))
 }
 
-private func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x, y: y) }
+func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x, y: y) }
 
 /// 月牙：外圆 C1/r1 减去偏移圆 C2/r2 —— 两段圆弧采样拼接（避免 winding 歧义）
 private func crescentPath(center c: CGPoint, r1: CGFloat, off: CGPoint, r2: CGFloat) -> Path {
@@ -69,7 +69,7 @@ private func crescentPath(center c: CGPoint, r1: CGFloat, off: CGPoint, r2: CGFl
 /// 通用小图标容器：24 单位坐标，u = size/24
 private func glyphCanvas(_ size: CGFloat, draw: @escaping (inout GraphicsContext, CGFloat) -> Void) -> some View {
     Canvas { ctx, sz in
-        draw(&ctx, sz.minDimension / 24)
+        draw(&ctx, Swift.min(sz.width, sz.height) / 24)
     }
     .frame(width: size, height: size)
 }
@@ -127,7 +127,7 @@ func chevronRight(_ color: Color, _ size: CGFloat = 11) -> some View {
 
 func backGlyph(_ color: Color, _ size: CGFloat = 22) -> some View {
     Canvas { ctx, sz in
-        let s = sz.minDimension
+        let s = Swift.min(sz.width, sz.height)
         let w = s * 0.085
         strokeLine(&ctx, pt(s * 0.64, s * 0.18), pt(s * 0.30, s * 0.5), color, w)
         strokeLine(&ctx, pt(s * 0.30, s * 0.5), pt(s * 0.64, s * 0.82), color, w)
@@ -329,7 +329,7 @@ func tabCloudGlyph(_ color: Color, _ size: CGFloat = 20) -> some View {
 /// 列表图标：城市管理入口
 func listGlyph(_ color: Color, _ size: CGFloat = 20) -> some View {
     Canvas { ctx, sz in
-        let s = sz.minDimension
+        let s = Swift.min(sz.width, sz.height)
         let w = s * 0.075
         for i in 0...2 {
             let y = s * (0.28 + Double(i) * 0.22)
@@ -343,7 +343,7 @@ func listGlyph(_ color: Color, _ size: CGFloat = 20) -> some View {
 /// 齿轮图标：设置入口
 func gearGlyph(_ color: Color, _ size: CGFloat = 20) -> some View {
     Canvas { ctx, sz in
-        let s = sz.minDimension
+        let s = Swift.min(sz.width, sz.height)
         let c = pt(s / 2, s / 2)
         let w = s * 0.075
         for i in 0..<8 {
@@ -446,7 +446,7 @@ private func drawCloud(_ ctx: inout GraphicsContext, _ color: Color, _ s: CGFloa
                        _ sw: CGFloat, fill: Bool) {
     let path = cloudPath(s, c)
     if fill {
-        ctx.fill(path, with: .color(color.opacity(color.opacity < 1 ? color.opacity : 0.16)))
+        ctx.fill(path, with: .color(color.opacity(0.16)))
         strokePath(&ctx, path, color, sw)
     } else {
         strokePath(&ctx, path, color, sw)
@@ -456,7 +456,7 @@ private func drawCloud(_ ctx: inout GraphicsContext, _ color: Color, _ s: CGFloa
 func weatherGlyph(_ icon: Int, _ isDay: Bool, _ size: CGFloat, _ ink: Color, accent: Color? = nil) -> some View {
     let acc = accent ?? ink
     return Canvas { ctx, sz in
-        let s = sz.minDimension
+        let s = Swift.min(sz.width, sz.height)
         let c = pt(sz.width / 2, sz.height / 2)
         let sw = s * 0.055
         switch glyphKind(icon, isDay) {
@@ -570,15 +570,15 @@ struct DayBar: View {
             ctx.fill(Path(roundedRect: CGRect(x: 0, y: 0, width: sz.width, height: sz.height), cornerRadius: r),
                      with: .color(track))
             let span = (hi - lo) > 0.1 ? (hi - lo) : 1.0
-            let left = min(max((min - lo) / span, 0), 1) * sz.width
+            let left = Swift.min(Swift.max((min - lo) / span, 0), 1) * sz.width
             // 最短条至少占横轴 9%，保证极窄温差也看得见
-            let width = max((max - min) / span * sz.width, sz.width * 0.09)
+            let width = Swift.max((max - min) / span * sz.width, sz.width * 0.09)
             let grad = Gradient(colors: [
                 Color(hex: 0x4E86BC), Color(hex: 0x8FB6CB), Color(hex: 0xE9A94F)
             ])
-            let w = min(width, sz.width - left)
-            ctx.fill(Path(roundedRect: CGRect(x: left, y: 0, width: max(w, 0), height: sz.height), cornerRadius: r),
-                     with: .linearGradient(grad, startPoint: UnitPoint(x: 0, y: 0), endPoint: UnitPoint(x: 1, y: 0)))
+            let w = Swift.min(width, sz.width - left)
+            ctx.fill(Path(roundedRect: CGRect(x: left, y: 0, width: Swift.max(w, 0), height: sz.height), cornerRadius: r),
+                     with: .linearGradient(grad, startPoint: CGPoint(x: 0, y: 0), endPoint: CGPoint(x: 1, y: 0)))
         }
     }
 }
@@ -597,12 +597,12 @@ private func drawHeroCloud(_ ctx: inout GraphicsContext, _ color: Color, _ s: CG
     ctx.fill(path, with: .color(color))
     ctx.fill(path, with: .linearGradient(
         Gradient(colors: [Color(argb: 0x9EFFFFFF), Color(argb: 0x14FFFFFF)]),
-        startPoint: UnitPoint(x: 0, y: 0), endPoint: UnitPoint(x: 0, y: 1)))
+        startPoint: CGPoint(x: 0, y: 0), endPoint: CGPoint(x: 0, y: 1)))
 }
 
 func heroGlyph(_ icon: Int, _ isDay: Bool, _ size: CGFloat) -> some View {
     Canvas { ctx, sz in
-        let s = sz.minDimension
+        let s = Swift.min(sz.width, sz.height)
         let c = pt(sz.width / 2, sz.height / 2)
         switch glyphKind(icon, isDay) {
         case .sun:
@@ -692,11 +692,11 @@ struct HeroGlow: View {
             Canvas { ctx, sz in
                 let cx = sz.width * 0.78
                 let cy = sz.height * 0.15
-                let r = sz.minDimension * 0.80
+                let r = Swift.min(sz.width, sz.height) * 0.80
                 let rect = CGRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2)
                 ctx.fill(Path(ellipseIn: rect), with: .radialGradient(
                     Gradient(colors: [Color(argb: 0x8CFFC46B), Color(argb: 0x00FFC46B)]),
-                    center: UnitPoint(x: cx / sz.width, y: cy / sz.height), startRadius: 0, endRadius: r))
+                    center: CGPoint(x: cx, y: cy), startRadius: 0, endRadius: r))
             }
         }
     }

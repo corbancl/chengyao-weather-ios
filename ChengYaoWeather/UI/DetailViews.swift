@@ -71,7 +71,7 @@ struct HistoryCard: View {
                     area.closeSubpath()
                     ctx.fill(area, with: .linearGradient(
                         Gradient(colors: [c.brand.opacity(0.20), c.brand.opacity(0.02)]),
-                        startPoint: UnitPoint(x: 0, y: 0), endPoint: UnitPoint(x: 0, y: 1)))
+                        startPoint: CGPoint(x: 0, y: padY), endPoint: CGPoint(x: 0, y: h)))
                     var line = Path()
                     line.move(to: pts[0])
                     for q in pts.dropFirst() { line.addLine(to: q) }
