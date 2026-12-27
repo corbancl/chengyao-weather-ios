@@ -22,13 +22,18 @@ struct CYProvider: TimelineProvider {
         ShowUnits.tempC = Prefs.tempUnit() != "f"
         ShowUnits.windMode = Prefs.windUnit()
 
-        let cities = Prefs.cities()
+        // 免签安装没有 App Group 权限：读不到主应用的城市列表与缓存（两个独立沙盒）。
+        // 落到默认城市，小组件在时间线刷新预算内自行拉天气，不依赖主应用写入。
+        var cities = Prefs.cities()
+        if cities.isEmpty {
+            cities = [City(key: "101924", name: "北京", adm1: "北京市", lat: 39.919, lon: 116.413)]
+        }
         let key = Prefs.currentKey()
         let city = cities.first { $0.key == key } ?? cities.first
         var bundle = city.flatMap { Repo.readCache($0.key) }
-        // 缓存超过 30 分钟：尽力拉一次最新（失败静默用旧缓存）
+        // 无缓存或缓存超过 30 分钟：拉一次最新（失败静默用旧缓存）
         if let city, bundle == nil || (Repo.cacheAgeSeconds(city.key) > 1800) {
-            let fresh = try? await Api.bundle(key: city.key)
+            let fresh = try? await Api.bundle(key: city.key, lat: city.lat, lon: city.lon)
             if let fresh {
                 Repo.writeCachePublic(city.key, fresh)
                 bundle = fresh
