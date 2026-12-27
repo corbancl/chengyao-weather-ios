@@ -23,9 +23,13 @@ targets:
     platform: iOS
     sources:
       - path: ChengYaoWeather
+    dependencies:
+      - target: ChengYaoWeatherWidget
+        embed: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: top.chengyao.weather
+        CODE_SIGN_ENTITLEMENTS: ChengYaoWeather/ChengYaoWeather.entitlements
         INFOPLIST_FILE: ChengYaoWeather/Info.plist
     info:
       path: ChengYaoWeather/Info.plist
@@ -36,5 +40,32 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+        CFBundleURLTypes:
+          - CFBundleURLName: top.chengyao.weather
+            CFBundleURLSchemes:
+              - cywweather
         NSLocationWhenInUseUsageDescription: 用于定位您所在的城市以获取当地天气。
         ITSAppUsesNonExemptEncryption: false
+
+  ChengYaoWeatherWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widget
+      - path: ChengYaoWeather/Data/Models.swift
+      - path: ChengYaoWeather/Data/Api.swift
+      - path: ChengYaoWeather/Data/Repo.swift
+      - path: ChengYaoWeather/Data/Prefs.swift
+      - path: ChengYaoWeather/Data/Format.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: top.chengyao.weather.widget
+        CODE_SIGN_ENTITLEMENTS: Widget/ChengYaoWeatherWidget.entitlements
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: 澄曜天气
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension

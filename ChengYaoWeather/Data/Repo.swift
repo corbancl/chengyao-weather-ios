@@ -9,7 +9,19 @@ enum Repo {
     private static let CACHE_TTL_SECONDS: TimeInterval = 600
 
     private static var docsDir: URL {
-        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        // App Group 共享容器：主应用写缓存，小组件直接读（无需快照同步）
+        // containerURL 是 Apple 专有扩展：Windows 本地 typecheck 走 Documents 分支
+        #if os(iOS)
+        let fm = FileManager.default
+        if let group = fm.containerURL(forSecurityApplicationGroupIdentifier: Prefs.appGroup) {
+            let dir = group.appendingPathComponent("cache", isDirectory: true)
+            try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+            return dir
+        }
+        return fm.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        #else
+        return FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        #endif
     }
 
     private static func cacheURL(_ key: String) -> URL {
@@ -67,6 +79,11 @@ enum Repo {
     private static func writeCache(_ key: String, _ data: WeatherBundle) {
         guard let encoded = try? JSONEncoder().encode(data) else { return }
         try? encoded.write(to: cacheURL(key), options: .atomic)
+    }
+
+    /// 小组件时间线刷新后写回共享缓存（主应用与小组件共用同一份）
+    static func writeCachePublic(_ key: String, _ data: WeatherBundle) {
+        writeCache(key, data)
     }
 
     /// 保存城市列表时同步清理已删除城市的缓存

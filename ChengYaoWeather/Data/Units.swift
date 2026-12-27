@@ -14,16 +14,20 @@ final class Units: ObservableObject {
     private init() {
         tempC = Prefs.tempUnit() != "f"
         windMode = Prefs.windUnit()
+        ShowUnits.tempC = tempC
+        ShowUnits.windMode = windMode
     }
 
     func setTemp(_ c: Bool) {
         tempC = c
         Prefs.setTempUnit(c ? "c" : "f")
+        ShowUnits.tempC = c
     }
 
     func setWind(_ mode: String) {
         windMode = mode
         Prefs.setWindUnit(mode)
+        ShowUnits.windMode = mode
     }
 
     /// 摄氏度 → 当前温度单位（不取整）

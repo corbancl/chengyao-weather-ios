@@ -2,7 +2,8 @@ import Foundation
 import SwiftUI
 import CoreLocation
 
-// 全局视图模型：与安卓 AppViewModel.kt 逐函数对应（M1 移植数据流核心，更新/通知部分 M3 按平台方案补）
+// 全局视图模型：与安卓 AppViewModel.kt 逐函数对应。
+// 更新检查不做（iOS 经 UpKit 页面分发）；通知走 Bark 服务端推送（M3）。
 
 @MainActor
 final class AppViewModel: ObservableObject {
@@ -19,6 +20,16 @@ final class AppViewModel: ObservableObject {
     @Published var busy: Bool = false
     @Published var message: String?
 
+    // Bark 推送订阅（iOS 专属）
+    @Published var barkKey: String
+    @Published var barkServer: String
+    @Published var barkDaily: Bool
+    @Published var barkAlerts: Bool
+    @Published var barkStatus: String?
+
+    /// RootView 注入的 Tab 切换（首页 Hero 的「城市/设置」入口复用底部 Tab）
+    var switchTab: ((MainTab) -> Void)?
+
     private var started = false
     /// 上次发起加载的时刻，用于「打开/切回前台」时去重
     private var lastLoadAt: TimeInterval = 0
@@ -28,6 +39,11 @@ final class AppViewModel: ObservableObject {
 
     /// 首帧直达主页：同步把城市与本地缓存读进来，避免闪「暂无数据」空态
     init() {
+        barkKey = Prefs.barkKey()
+        barkServer = Prefs.barkServer()
+        barkDaily = Prefs.barkDaily()
+        barkAlerts = Prefs.barkAlerts()
+
         let list = Prefs.cities()
         if !list.isEmpty {
             cities = list
@@ -156,6 +172,8 @@ final class AppViewModel: ObservableObject {
         currentKey = city.key
         Prefs.setCurrentKey(city.key)
         refresh()
+        // 推送订阅绑定了城市：切换城市后重新登记，保持「仅推当前城市」语义
+        reregisterBarkIfNeeded()
     }
 
     func addCity(_ name: String) {
@@ -214,6 +232,7 @@ final class AppViewModel: ObservableObject {
             }
         }
         message = "已删除 \(city.name)"
+        reregisterBarkIfNeeded()
     }
 
     func locate() {
@@ -239,6 +258,7 @@ final class AppViewModel: ObservableObject {
                 message = "定位解析失败"
             }
             busy = false
+            reregisterBarkIfNeeded()
         }
     }
 
@@ -251,5 +271,80 @@ final class AppViewModel: ObservableObject {
         Repo.clearCache()
         message = "本地缓存已清除"
         refresh()
+    }
+
+    // MARK: - Bark 推送订阅
+
+    func setBarkKey(_ v: String) {
+        barkKey = v
+        Prefs.setBarkKey(v)
+        reregisterBarkIfNeeded()
+    }
+
+    func setBarkServer(_ v: String) {
+        barkServer = v
+        Prefs.setBarkServer(v)
+        reregisterBarkIfNeeded()
+    }
+
+    /// 每日 07:00 提醒开关：开启前要求已填 Bark Key
+    func setBarkDaily(_ on: Bool) {
+        if on && barkKey.trimmingCharacters(in: .whitespaces).isEmpty {
+            barkDaily = false
+            Prefs.setBarkDaily(false)
+            barkStatus = "请先填写推送 Key"
+            return
+        }
+        barkDaily = on
+        Prefs.setBarkDaily(on)
+        syncBarkSubscription()
+    }
+
+    /// 灾害预警推送开关：开启前要求已填 Bark Key
+    func setBarkAlerts(_ on: Bool) {
+        if on && barkKey.trimmingCharacters(in: .whitespaces).isEmpty {
+            barkAlerts = false
+            Prefs.setBarkAlerts(false)
+            barkStatus = "请先填写推送 Key"
+            return
+        }
+        barkAlerts = on
+        Prefs.setBarkAlerts(on)
+        syncBarkSubscription()
+    }
+
+    /// 有任一开关开着且信息齐备 → 重新登记；两个都关 → 注销订阅
+    private func reregisterBarkIfNeeded() {
+        guard barkDaily || barkAlerts else { return }
+        syncBarkSubscription()
+    }
+
+    private func syncBarkSubscription() {
+        let key = barkKey.trimmingCharacters(in: .whitespaces)
+        let server = barkServer.trimmingCharacters(in: .whitespaces)
+        guard barkDaily || barkAlerts else {
+            Task {
+                let ok = await Bark.unregister(device: Prefs.barkDeviceId())
+                barkStatus = ok ? "已关闭推送订阅" : "注销订阅失败，请稍后重试"
+            }
+            return
+        }
+        guard !key.isEmpty else {
+            barkStatus = "请先填写推送 Key"
+            return
+        }
+        let city = cities.first { $0.key == currentKey }
+        Task {
+            let err = await Bark.register(
+                device: Prefs.barkDeviceId(),
+                barkKey: key,
+                server: server.isEmpty ? "api.day.app" : server,
+                cityKey: currentKey,
+                cityName: city?.name ?? "",
+                daily: barkDaily,
+                alerts: barkAlerts
+            )
+            barkStatus = err ?? "订阅成功，推送将发送到 Bark"
+        }
     }
 }
