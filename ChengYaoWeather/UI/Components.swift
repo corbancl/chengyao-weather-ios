@@ -55,7 +55,6 @@ struct CardTitle: View {
     @Environment(\.palette) private var c
     let bold: String
     var rest: String = ""
-    init(_ bold: String, _ rest: String = "") { self.bold = bold; self.rest = rest }
     var body: some View {
         HStack(spacing: 4) {
             Text(bold).font(.system(size: 12, weight: .semibold)).foregroundColor(c.ink)
