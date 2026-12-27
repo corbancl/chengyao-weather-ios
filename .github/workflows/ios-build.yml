@@ -7,6 +7,8 @@ on:
 jobs:
   build:
     runs-on: macos-15
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -19,6 +21,7 @@ jobs:
 
       - name: Build (unsigned, iphoneos)
         run: |
+          set -o pipefail
           xcodebuild -project ChengYaoWeather.xcodeproj \
             -scheme ChengYaoWeather \
             -configuration Release \
