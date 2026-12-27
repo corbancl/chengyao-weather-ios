@@ -21,7 +21,7 @@ enum Locator {
             manager.requestWhenInUseAuthorization()
         }
 
-        return await withTimeout(seconds: 12) {
+        let r = await withTimeout(seconds: 12) {
             await withCheckedContinuation { (cont: CheckedContinuation<(Double, Double)?, Never>) in
                 delegate.onResult = { lat, lon in
                     if let lat, let lon {
@@ -33,6 +33,7 @@ enum Locator {
                 manager.requestLocation()
             }
         }
+        return r ?? nil
     }
 
     private static func withTimeout<R>(seconds: TimeInterval, _ op: @escaping @Sendable () async -> R) async -> R? {

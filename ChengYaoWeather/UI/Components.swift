@@ -44,7 +44,7 @@ struct CardHead<Right: View, Left: View>: View {
         HStack(alignment: .center) {
             left
             Spacer(minLength: 0)
-            right?
+            right
         }
         .padding(.bottom, bottom)
     }
@@ -55,6 +55,7 @@ struct CardTitle: View {
     @Environment(\.palette) private var c
     let bold: String
     var rest: String = ""
+    init(_ bold: String, _ rest: String = "") { self.bold = bold; self.rest = rest }
     var body: some View {
         HStack(spacing: 4) {
             Text(bold).font(.system(size: 12, weight: .semibold)).foregroundColor(c.ink)
@@ -70,6 +71,7 @@ struct CardTitle: View {
 struct CardSub: View {
     @Environment(\.palette) private var c
     let text: String
+    init(_ text: String) { self.text = text }
     var body: some View {
         Text(text).font(.system(size: 11)).foregroundColor(c.ink3)
     }
@@ -79,6 +81,7 @@ struct CardMore: View {
     @Environment(\.palette) private var c
     let text: String
     let action: () -> Void
+    init(_ text: String, action: @escaping () -> Void) { self.text = text; self.action = action }
     var body: some View {
         Button(action: action) {
             HStack(spacing: 2) {
@@ -98,6 +101,7 @@ struct CardMore: View {
 struct SectionLabel: View {
     @Environment(\.palette) private var c
     let text: String
+    init(_ text: String) { self.text = text }
     var body: some View {
         Text(text).font(.system(size: 10.5)).foregroundColor(c.ink3)
             .kerning(1.26)
@@ -115,6 +119,7 @@ struct Hairline: View {
 struct EmptyHint: View {
     @Environment(\.palette) private var c
     let text: String
+    init(_ text: String) { self.text = text }
     var body: some View {
         Text(text)
             .font(.system(size: 12))

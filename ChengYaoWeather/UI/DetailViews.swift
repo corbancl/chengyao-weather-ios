@@ -33,6 +33,7 @@ struct SpanToggle: View {
 struct BlockTitle: View {
     @Environment(\.palette) private var c
     let text: String
+    init(_ text: String) { self.text = text }
     var body: some View {
         Text(text).font(.system(size: 10.5)).foregroundColor(c.ink3).kerning(1.05)
     }
