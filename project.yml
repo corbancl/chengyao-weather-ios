@@ -1,0 +1,40 @@
+name: ChengYaoWeather
+options:
+  bundleIdPrefix: top.chengyao
+  createIntermediateGroups: true
+  deploymentTarget:
+    iOS: "16.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: ""
+    CODE_SIGNING_REQUIRED: "NO"
+    CODE_SIGNING_ALLOWED: "NO"
+
+targets:
+  ChengYaoWeather:
+    type: application
+    platform: iOS
+    sources:
+      - path: ChengYaoWeather
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: top.chengyao.weather
+        INFOPLIST_FILE: ChengYaoWeather/Info.plist
+    info:
+      path: ChengYaoWeather/Info.plist
+      properties:
+        CFBundleDisplayName: 澄曜天气
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSLocationWhenInUseUsageDescription: 用于定位您所在的城市以获取当地天气。
+        ITSAppUsesNonExemptEncryption: false

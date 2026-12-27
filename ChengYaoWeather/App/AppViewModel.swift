@@ -1,0 +1,254 @@
+import Foundation
+import SwiftUI
+
+// 全局视图模型：与安卓 AppViewModel.kt 逐函数对应（M1 移植数据流核心，更新/通知部分 M3 按平台方案补）
+
+@MainActor
+final class AppViewModel: ObservableObject {
+
+    @Published var cities: [City] = []
+    @Published var currentKey: String = ""
+    @Published var bundle: WeatherBundle?
+    @Published var briefs: [String: Brief] = [:]
+    @Published var loading: Bool = true
+    @Published var error: String?
+
+    @Published var themePref: String = "auto"
+
+    @Published var busy: Bool = false
+    @Published var message: String?
+
+    private var started = false
+    /// 上次发起加载的时刻，用于「打开/切回前台」时去重
+    private var lastLoadAt: TimeInterval = 0
+    /// 正在进行的加载是否强制走网络
+    private var inFlightFresh = false
+    private let resumeDedupeMs: TimeInterval = 30
+
+    /// 首帧直达主页：同步把城市与本地缓存读进来，避免闪「暂无数据」空态
+    init() {
+        let list = Prefs.cities()
+        if !list.isEmpty {
+            cities = list
+            let k = Prefs.currentKey()
+            currentKey = list.contains(where: { $0.key == k }) ? k : list[0].key
+            if let cached = Repo.readCache(currentKey), cached.current != nil {
+                bundle = cached
+            }
+        }
+    }
+
+    func start() {
+        if started { return }
+        started = true
+        lastLoadAt = Date().timeIntervalSince1970
+        cities = Prefs.cities()
+        currentKey = Prefs.currentKey()
+        themePref = Prefs.themeMode()
+
+        if cities.isEmpty {
+            Task { await bootstrapDefault() }
+        } else {
+            if currentKey.isEmpty || !cities.contains(where: { $0.key == currentKey }) {
+                currentKey = cities[0].key
+                Prefs.setCurrentKey(currentKey)
+            }
+            // 每次打开应用都拿最新数据：跳过本地缓存与服务端缓存，强制走网络
+            refresh(fresh: true)
+        }
+    }
+
+    /// 首次启动：优先定位，失败则落到北京
+    private func bootstrapDefault() async {
+        loading = true
+        let status = CLLocationManager().authorizationStatus
+        if Locator.statusUsable(status) {
+            let p = await Locator.current()
+            if let p {
+                let ok = await locateByCoord(lat: p.0, lon: p.1)
+                if ok {
+                    loading = false
+                    return
+                }
+            }
+        }
+        let fallback = City(key: "101924", name: "北京", adm1: "北京市", lat: 39.919, lon: 116.413)
+        cities = [fallback]
+        Prefs.saveCities(cities)
+        currentKey = fallback.key
+        Prefs.setCurrentKey(fallback.key)
+        // 不在这里置 loading=false：refresh 内部会立刻置 true，中间多一帧空态反而会闪
+        refresh(fresh: true)
+    }
+
+    private func locateByCoord(lat: Double, lon: Double) async -> Bool {
+        guard let b = try? await Repo.loadByCoord(lat: lat, lon: lon) else { return false }
+        let key = b.key ?? ""
+        if key.isEmpty { return false }
+        let loc = b.location
+        let city = City(key: key, name: loc?.name ?? "当前位置", adm1: loc?.adm1 ?? "", lat: lat, lon: lon, isGps: true)
+        if let idx = cities.firstIndex(where: { $0.key == key }) {
+            cities[idx] = city
+        } else {
+            cities.append(city)
+        }
+        Prefs.saveCities(cities)
+        currentKey = key
+        Prefs.setCurrentKey(key)
+        bundle = b
+        return true
+    }
+
+    func refresh(fresh: Bool = false) {
+        let key = currentKey
+        if key.isEmpty { return }
+        lastLoadAt = Date().timeIntervalSince1970
+        inFlightFresh = fresh
+        Task {
+            // loading 必须在读缓存之前就置位，否则读盘那几毫秒里界面仍是「无数据」空态
+            loading = true
+            error = nil
+            // 冷启动先拿本地缓存把主页画出来，再在后台换最新数据
+            if fresh && bundle == nil {
+                let cached = Repo.readCache(key)
+                if cached?.current != nil { bundle = cached }
+            }
+            let city = cities.first { $0.key == key }
+            do {
+                bundle = try await Repo.load(key: key, fresh: fresh, lat: city?.lat, lon: city?.lon)
+            } catch {
+                self.error = friendly(error)
+            }
+            loading = false
+            inFlightFresh = false
+            await loadBriefs()
+        }
+    }
+
+    /// 回到前台时调用；每次回前台都拉最新数据，「刚发起过强制刷新」才跳过
+    func onResumeRefresh() {
+        if !started || currentKey.isEmpty { return }
+        if loading && inFlightFresh { return }
+        if Date().timeIntervalSince1970 - lastLoadAt < resumeDedupeMs { return }
+        refresh(fresh: true)
+    }
+
+    private func friendly(_ t: Error) -> String {
+        let m = t.localizedDescription
+        if m.contains("appears to be offline") || m.contains("connection") || m.contains("internet") {
+            return "网络不可用，请检查连接后下拉重试"
+        }
+        if m.lowercased().contains("timed out") || m.lowercased().contains("timeout") {
+            return "请求超时，请稍后重试"
+        }
+        if m.isEmpty { return "加载失败，请稍后重试" }
+        return "加载失败：\(m)"
+    }
+
+    private func loadBriefs() async {
+        if cities.isEmpty { return }
+        briefs = await Repo.brief(keys: cities.map { $0.key })
+    }
+
+    func select(_ city: City) {
+        if city.key == currentKey && bundle != nil { return }
+        currentKey = city.key
+        Prefs.setCurrentKey(city.key)
+        refresh()
+    }
+
+    func addCity(_ name: String) {
+        if name.trimmingCharacters(in: .whitespaces).isEmpty { return }
+        Task {
+            busy = true
+            message = nil
+            do {
+                let loc = try await Api.locate(name)
+                let key = loc.key ?? ""
+                if key.isEmpty {
+                    message = "未找到「\(name)」"
+                } else if cities.contains(where: { $0.key == key }) {
+                    message = "「\(loc.name ?? "")」已在列表中"
+                } else {
+                    let city = City(key: key, name: loc.name ?? name, adm1: loc.adm1 ?? "", lat: loc.lat ?? 0, lon: loc.lon ?? 0)
+                    cities.append(city)
+                    Prefs.saveCities(cities)
+                    currentKey = city.key
+                    Prefs.setCurrentKey(city.key)
+                    message = "已添加 \(city.name)"
+                    busy = false
+                    refresh()
+                    return
+                }
+            } catch {
+                message = error.localizedDescription.isEmpty ? "查询失败" : error.localizedDescription
+            }
+            busy = false
+        }
+    }
+
+    /// 把某个城市移到目标下标（定位城市固定在最前，不参与排序）
+    func moveCityTo(key: String, index: Int) {
+        guard let from = cities.firstIndex(where: { $0.key == key }), !cities[from].isGps else { return }
+        let to = max(0, min(index, cities.count - 1))
+        if to == from { return }
+        var list = cities
+        let item = list.remove(at: from)
+        list.insert(item, at: to)
+        cities = list
+        Prefs.saveCities(cities)
+    }
+
+    func deleteCity(_ city: City) {
+        cities.removeAll { $0.key == city.key }
+        Prefs.saveCities(cities)
+        Repo.pruneCache(keepKeys: Set(cities.map { $0.key }))
+        if currentKey == city.key {
+            currentKey = cities.first?.key ?? ""
+            Prefs.setCurrentKey(currentKey)
+            if currentKey.isEmpty {
+                bundle = nil
+            } else {
+                refresh()
+            }
+        }
+        message = "已删除 \(city.name)"
+    }
+
+    func locate() {
+        Task {
+            busy = true
+            message = nil
+            let status = CLLocationManager().authorizationStatus
+            guard Locator.statusUsable(status) else {
+                message = "缺少定位权限，请在系统设置中开启"
+                busy = false
+                return
+            }
+            guard let p = await Locator.current() else {
+                message = "无法获取定位，请检查系统定位开关"
+                busy = false
+                return
+            }
+            let ok = await locateByCoord(lat: p.0, lon: p.1)
+            if ok {
+                message = "已定位到 \(cities.first { $0.key == currentKey }?.name ?? "当前位置")"
+                await loadBriefs()
+            } else {
+                message = "定位解析失败"
+            }
+            busy = false
+        }
+    }
+
+    func setTheme(_ mode: String) {
+        themePref = mode
+        Prefs.setThemeMode(mode)
+    }
+
+    func clearCache() {
+        Repo.clearCache()
+        message = "本地缓存已清除"
+        refresh()
+    }
+}
