@@ -120,6 +120,38 @@ struct CYWidgetEntryView: View {
     private var cur: Current? { entry.bundle?.current }
     private var today: DayForecast? { entry.bundle?.daily?.list?.first }
 
+    private func metricDeg(_ v: Double?) -> String { v.map { deg($0) } ?? "--" }
+    private func metricHum(_ v: Double?) -> String { v.map { "\(Int($0))%" } ?? "--" }
+
+    /// 风：风向 + 蒲福级（如「西南 2 级」），缺失返回 nil
+    private var windText: String? {
+        guard let cur else { return nil }
+        let d = cur.windDir ?? ""
+        if let l = cur.windLevel {
+            return d.isEmpty ? "\(l)级" : "\(d) \(l)级"
+        }
+        return d.isEmpty ? nil : d
+    }
+
+    /// 未来 2 小时降水摘要（对齐首页降水卡三态语义）
+    private var precipText: String? {
+        guard let p = entry.bundle?.precip else { return nil }
+        if p.ifPre == true {
+            let t = (p.type?.isEmpty == false) ? p.type! : "降水"
+            if let pop = p.pop { return "2小时\(t)·概率\(pop)%" }
+            return "2小时有\(t)"
+        }
+        return "2小时无降水"
+    }
+
+    /// 指标小格（label 上 / value 下）
+    private func mCell(_ label: String, _ value: String) -> some View {
+        VStack(alignment: .trailing, spacing: 1) {
+            Text(label).font(.system(size: 9)).foregroundColor(widgetInk3)
+            Text(value).font(.system(size: 10.5, weight: .medium)).foregroundColor(widgetInk)
+        }
+    }
+
     private var empty: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("澄曜天气").font(.system(size: 13, weight: .semibold)).foregroundColor(widgetInk)
@@ -146,6 +178,8 @@ struct CYWidgetEntryView: View {
                     }
                     Text(cur?.text ?? "")
                         .font(.system(size: 10.5)).foregroundColor(widgetInk3)
+                    Text("体感 \(metricDeg(cur?.feel)) · 湿度 \(metricHum(cur?.humidity))")
+                        .font(.system(size: 9.5)).foregroundColor(widgetInk3)
                     if let today {
                         Text("最高 \(deg(today.max ?? 0)) · 最低 \(deg(today.min ?? 0))")
                             .font(.system(size: 9.5)).foregroundColor(widgetInk3)
@@ -164,8 +198,7 @@ struct CYWidgetEntryView: View {
     private var medium: some View {
         Group {
             if entry.city == nil || cur == nil { empty } else {
-                HStack(spacing: 12) {
-                    let days = entry.bundle?.daily?.list ?? []
+                HStack(spacing: 14) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(entry.city?.name ?? "")
                             .font(.system(size: 12, weight: .semibold)).foregroundColor(widgetInk)
@@ -175,11 +208,20 @@ struct CYWidgetEntryView: View {
                             weatherGlyph(cur?.icon ?? 0, cur?.isDay == true, 28, widgetInk, accent: Color(hex: 0x58C6D0))
                         }
                         Text(cur?.text ?? "").font(.system(size: 10.5)).foregroundColor(widgetInk3)
+                        if let pt = precipText {
+                            Text(pt).font(.system(size: 9.5)).foregroundColor(widgetInk3)
+                        }
                     }
                     Spacer(minLength: 0)
-                    VStack(alignment: .trailing, spacing: 4) {
-                        dayRow(0, days.first, label: "今天")
-                        dayRow(1, days.count > 1 ? days[1] : nil, label: "明天")
+                    VStack(alignment: .trailing, spacing: 7) {
+                        HStack(spacing: 12) {
+                            mCell("体感", metricDeg(cur?.feel))
+                            mCell("湿度", metricHum(cur?.humidity))
+                        }
+                        HStack(spacing: 12) {
+                            mCell("风寒", metricDeg(cur?.windChill))
+                            mCell("风", windText ?? "--")
+                        }
                     }
                 }
                 .padding(12)
@@ -218,7 +260,12 @@ struct CYWidgetEntryView: View {
                     }
                     Text(cur?.text ?? "").font(.system(size: 11)).foregroundColor(widgetInk3)
                     if let today {
-                        Text("最高 \(deg(today.max ?? 0)) · 最低 \(deg(today.min ?? 0)) · 体感 \(deg(cur?.feel ?? 0))")
+                        Text("最高 \(deg(today.max ?? 0)) · 最低 \(deg(today.min ?? 0)) · 体感 \(metricDeg(cur?.feel)) · 湿度 \(metricHum(cur?.humidity))")
+                            .font(.system(size: 9.5)).foregroundColor(widgetInk3)
+                    }
+                    HStack(spacing: 0) {
+                        let parts = [windText.map { "风 \($0)" }, precipText].compactMap { $0 }
+                        Text(parts.joined(separator: " · "))
                             .font(.system(size: 9.5)).foregroundColor(widgetInk3)
                     }
                     Divider().overlay(widgetCard.opacity(0.9))
