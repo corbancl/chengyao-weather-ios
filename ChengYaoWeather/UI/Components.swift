@@ -208,13 +208,13 @@ struct SettingsGroup<Content: View>: View {
     var body: some View {
         VStack(spacing: 0) { content }
             .frame(maxWidth: .infinity)
-            .padding(.horizontal, 20)
             .background(
                 RoundedRectangle(cornerRadius: 16)
                     .fill(c.card)
                     .shadow(color: Color(argb: 0x140F2027), radius: 8, x: 0, y: 4)
             )
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(c.line, lineWidth: 1).padding(.horizontal, 20))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(c.line, lineWidth: 1))
+            .padding(.horizontal, 20)
     }
 }
 
@@ -235,12 +235,14 @@ struct SettingRow<Trailing: View>: View {
             Spacer(minLength: 12)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.system(size: 13, weight: .medium)).foregroundColor(c.ink)
-                Text(sub)
-                    .font(.system(size: 10.5))
-                    .foregroundColor(c.ink3)
-                    .lineSpacing(2)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
+                if !sub.isEmpty {
+                    Text(sub)
+                        .font(.system(size: 10.5))
+                        .foregroundColor(c.ink3)
+                        .lineSpacing(2)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                }
             }
             Spacer(minLength: 8)
             trailing

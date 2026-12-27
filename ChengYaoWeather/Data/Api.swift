@@ -46,8 +46,7 @@ enum Api {
         let (data, resp) = try await session.data(for: req)
         let body = String(data: data, encoding: .utf8) ?? ""
         guard let http = resp as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
-            if body.isEmpty, let http = resp as? HTTPURLResponse { throw ApiError.http(http.statusCode) }
-            return body
+            throw ApiError.http((resp as? HTTPURLResponse)?.statusCode ?? -1)
         }
         return body
     }

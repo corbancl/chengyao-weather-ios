@@ -75,20 +75,10 @@ final class AppViewModel: ObservableObject {
         }
     }
 
-    /// 首次启动：优先定位，失败则落到北京
+    /// 首次启动：立即用默认城市拉数据（首次联网请求发生在干净时机，避开定位弹窗；
+    /// 国行 iOS 的「无线数据」弹窗撞上其他系统弹窗会被静默拒绝且不再重弹），定位转后台
     private func bootstrapDefault() async {
         loading = true
-        let status = CLLocationManager().authorizationStatus
-        if Locator.statusUsable(status) {
-            let p = await Locator.current()
-            if let p {
-                let ok = await locateByCoord(lat: p.0, lon: p.1)
-                if ok {
-                    loading = false
-                    return
-                }
-            }
-        }
         let fallback = City(key: "101924", name: "北京", adm1: "北京市", lat: 39.919, lon: 116.413)
         cities = [fallback]
         Prefs.saveCities(cities)
@@ -96,6 +86,12 @@ final class AppViewModel: ObservableObject {
         Prefs.setCurrentKey(fallback.key)
         // 不在这里置 loading=false：refresh 内部会立刻置 true，中间多一帧空态反而会闪
         refresh(fresh: true)
+        // 后台定位：成功则加入定位城市并切换过去
+        if Locator.statusUsable(CLLocationManager().authorizationStatus) {
+            if let p = await Locator.current() {
+                _ = await locateByCoord(lat: p.0, lon: p.1)
+            }
+        }
     }
 
     private func locateByCoord(lat: Double, lon: Double) async -> Bool {
